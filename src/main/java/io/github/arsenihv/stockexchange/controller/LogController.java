@@ -1,11 +1,11 @@
-package com.remitly.stock_exchange.controller;
+package io.github.arsenihv.stockexchange.controller;
 
 import java.util.Map;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.remitly.stock_exchange.service.AuditService;
+import io.github.arsenihv.stockexchange.service.AuditService;
 
 import lombok.RequiredArgsConstructor;
 

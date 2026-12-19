@@ -1,4 +1,4 @@
-package com.remitly.stock_exchange.service;
+package io.github.arsenihv.stockexchange.service;
 
 import java.util.List;
 
@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.remitly.stock_exchange.model.LogEntry;
+import io.github.arsenihv.stockexchange.model.LogEntry;
 
 import lombok.RequiredArgsConstructor;
 
@@ -15,19 +15,11 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class AuditService {
 
+    // Entries are appended atomically with each trade by WalletService's Lua scripts.
     static final String LOG_KEY = "audit:log";
 
     private final StringRedisTemplate redis;
     private final ObjectMapper mapper;
-
-    public void log(String type, String walletId, String stockName) {
-        try {
-            String entry = mapper.writeValueAsString(new LogEntry(type, walletId, stockName));
-            redis.opsForList().rightPush(LOG_KEY, entry);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException("Failed to serialize log entry", e);
-        }
-    }
 
     public List<LogEntry> getAll() {
         List<String> raw = redis.opsForList().range(LOG_KEY, 0, -1);

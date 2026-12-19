@@ -5,8 +5,8 @@ A simplified stock market simulation REST API. Supports wallet management, bank 
 ## Stack
 
 - **Java 21** + Spring Boot 3.5
-- **Redis** — shared state across all instances (atomic operations via Lua scripts)
-- **nginx** — load balancer, retries requests on failed instances
+- **Redis** — shared state across all instances. Each trade and its audit-log entry run as one Lua script, so they happen together or not at all
+- **nginx** — load balancer: retries requests on failed instances and re-resolves instances after a restart
 - **Docker Compose** — orchestration
 
 ## Architecture
@@ -15,7 +15,7 @@ A simplified stock market simulation REST API. Supports wallet management, bank 
 Client
   │
   ▼
-nginx (port XXXX)
+nginx (port $PORT, default 8080)
   │  round-robin + failover
   ├──▶ app instance 1
   ├──▶ app instance 2
@@ -143,7 +143,18 @@ Only successful buy/sell operations are logged. Failed attempts (404, 400) are n
 |--------|------|-------------|
 | `POST` | `/chaos` | Kills the instance serving this request |
 
-The service remains available because nginx routes to the other running instances. The killed container restarts automatically via Docker's `restart: always` policy.
+The instance halts at once, like a crash (no response, so this call itself returns `502`). The service stays available: nginx sends the following requests to the other instances, and Docker's `restart: always` policy brings the killed one back. A request that was already being processed by an instance at the moment it dies can fail with `502`; nginx doesn't resend a `POST` that may already have run.
+
+## Tests
+
+```bash
+./mvnw test                       # integration tests against a real Redis (Testcontainers; needs Docker)
+scripts/failover-test.sh 600 15   # 3 instances, 600 trades, 15 instances killed mid-run
+```
+
+The integration tests cover the bank, buy and sell, every error status, the audit log, and 200 concurrent buys of 50 shares (exactly 50 succeed, nothing is oversold).
+
+The failover test starts the whole stack with `--scale app=3` and keeps trading while it kills instances through `/chaos`. It passes only if every trade request still gets an answer from a surviving instance, no stock is created or lost (bank plus wallets equals the starting supply), and the audit log has exactly one entry per successful trade. Last local run: 600 trades, 15 kills, 0 failed requests. CI runs both on every push.
 
 ## Quick test flow
 

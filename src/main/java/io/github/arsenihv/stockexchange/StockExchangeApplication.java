@@ -1,4 +1,4 @@
-package com.remitly.stock_exchange;
+package io.github.arsenihv.stockexchange;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
