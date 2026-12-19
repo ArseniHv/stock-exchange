@@ -1,4 +1,4 @@
-package com.remitly.stock_exchange.controller;
+package io.github.arsenihv.stockexchange.controller;
 
 import java.util.Map;
 
@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.remitly.stock_exchange.service.WalletService;
+import io.github.arsenihv.stockexchange.service.WalletService;
 
 import lombok.RequiredArgsConstructor;
 
